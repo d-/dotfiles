@@ -174,25 +174,24 @@ rex.bind("resize/q",     "client.mode.exit")
 -- Session restore. Rex brings every session, tab and pane back after a server
 -- restart. Claude Code resumes through the hook `rex skill setup` installs
 -- (dot_claude/settings.json.tmpl carries it) and Rex's built-in trust rule.
--- Interactive ssh sessions come back too: Rex relaunches the same command and
--- you land in your shell in the same directory when you quit it.
 -- Docs: https://www.superlogical.com/rex/docs/customize/resume-rules
 
--- rex.match.any is documented but not yet in server build 2202, so the rule
--- is skipped until a server has it; `rex config check` lists it when in force.
-if rex.match.any then
-  rex.set("resume.trust.ssh", {
-    command = { "ssh", rex.match.any },
-    flags = {
-      ["-A"] = "keep",
-      ["-t"] = "keep",
-      ["-p"] = { "keep", values = 1 },
-      ["-l"] = { "keep", values = 1 },
-      ["-J"] = { "keep", values = 1 },
-    },
-    detect = true,
-  })
-end
+-- Interactive ssh sessions can come back too, with the rule below. It needs
+-- the rex.match.any matcher, which the docs describe but server build 2202
+-- rejects with a warning, so it stays commented out until a newer server.
+-- Check with `rex config check` after uncommenting.
+--
+-- rex.set("resume.trust.ssh", {
+--   command = { "ssh", rex.match.any },
+--   flags = {
+--     ["-A"] = "keep",
+--     ["-t"] = "keep",
+--     ["-p"] = { "keep", values = 1 },
+--     ["-l"] = { "keep", values = 1 },
+--     ["-J"] = { "keep", values = 1 },
+--   },
+--   detect = true,
+-- })
 
 -- Tighten Claude Code's rule if wanted, e.g.
 --   rex.set("resume.trust.claude.dir", "~/code")
