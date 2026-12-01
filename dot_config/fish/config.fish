@@ -156,14 +156,17 @@ if test -f $__fish_config_dir/config.local.fish
 end
 
 # Auto-attach to tmux. Last, so config.local.fish can set NO_AUTO_TMUX first.
-# Skipped inside tmux, in editor-managed terminals, and in non-interactive
-# shells. Escape hatch:  set -gx NO_AUTO_TMUX 1
+# Skipped inside tmux, in Rex (its own panes/tabs replace tmux), in
+# editor-managed terminals, and in non-interactive shells.
+# Escape hatch:  set -gx NO_AUTO_TMUX 1
 if status is-interactive
     and not set -q TMUX
     and not set -q NO_AUTO_TMUX
+    and not set -q REX_BLOCK
     and not set -q INSIDE_EMACS
     and not set -q CLAUDECODE
     and test "$TERM_PROGRAM" != vscode
+    and test "$TERM_PROGRAM" != rex
     and test "$TERM" != dumb
     and type -q tmux
     tmux_autoattach

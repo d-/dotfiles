@@ -1,0 +1,10 @@
+-- Rex configuration. Read by the Rex server; reload with:  rex config reload
+-- Validate without applying:  rex config check
+-- Docs: https://www.superlogical.com/rex/docs/customize/config
+--
+-- Rex replaces tmux here, so fish skips tmux_autoattach when REX_BLOCK is set
+-- (see dot_config/fish/config.fish).
+--
+-- Keybindings:  rex.bind("cmd+d", "pane.split", { direction = "right" })
+-- Settings:     rex.set("resume.trust.codex", false)
+-- Split files:  require("keys")  -- loads ~/.config/rex/keys.lua
