@@ -178,19 +178,21 @@ rex.bind("resize/q",     "client.mode.exit")
 -- you land in your shell in the same directory when you quit it.
 -- Docs: https://www.superlogical.com/rex/docs/customize/resume-rules
 
--- Needs a server that knows rex.match.any (newer than preview 25); an older
--- one logs a warning from `rex config check` and leaves this rule out.
-rex.set("resume.trust.ssh", {
-  command = { "ssh", rex.match.any },
-  flags = {
-    ["-A"] = "keep",
-    ["-t"] = "keep",
-    ["-p"] = { "keep", values = 1 },
-    ["-l"] = { "keep", values = 1 },
-    ["-J"] = { "keep", values = 1 },
-  },
-  detect = true,
-})
+-- rex.match.any is documented but not yet in server build 2202, so the rule
+-- is skipped until a server has it; `rex config check` lists it when in force.
+if rex.match.any then
+  rex.set("resume.trust.ssh", {
+    command = { "ssh", rex.match.any },
+    flags = {
+      ["-A"] = "keep",
+      ["-t"] = "keep",
+      ["-p"] = { "keep", values = 1 },
+      ["-l"] = { "keep", values = 1 },
+      ["-J"] = { "keep", values = 1 },
+    },
+    detect = true,
+  })
+end
 
 -- Tighten Claude Code's rule if wanted, e.g.
 --   rex.set("resume.trust.claude.dir", "~/code")
