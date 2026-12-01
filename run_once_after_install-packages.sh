@@ -116,6 +116,21 @@ if [[ -n "$FISH" ]]; then
     fi
 fi
 
+# --- Rex (terminal multiplexer; replaces tmux for local use) -----------------
+# Rex is a Mac app from https://www.superlogical.com/rex (beta, no brew cask).
+# Its CLI lives inside the server bundle; dot_local/bin/symlink_rex links
+# ~/.local/bin/rex to it so ssh:// clients (iPhone, other Macs) find `rex`.
+# `rex skill setup` installs the agent skill and the Claude Code hook; both are
+# idempotent, and the hook matches what dot_claude/settings.json.tmpl carries.
+REX="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+if [[ -x "$REX" ]]; then
+    info "Setting up Rex for coding agents"
+    "$REX" skill setup || warn "rex skill setup failed"
+    "$REX" config check >/dev/null 2>&1 || warn "rex config check reported errors: run it to see them"
+else
+    warn "Rex is not installed. Download it from https://www.superlogical.com/rex"
+fi
+
 # --- tmux plugins (tpm) -----------------------------------------------------
 # tpm is XDG-aware: with the config at ~/.config/tmux/tmux.conf it installs
 # plugins into ~/.config/tmux/plugins, so tpm itself lives there too.

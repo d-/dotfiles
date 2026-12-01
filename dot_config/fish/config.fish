@@ -74,6 +74,13 @@ if test -x $HOME/miniconda3/bin/conda
     end
 end
 
+# Rex puts the directory of its own `rex` CLI first on PATH and names it in
+# REX_BIN_DIR; the brew, llvm and conda PATH changes above push it back,
+# so put it back in front (https://www.superlogical.com/rex/docs/automate/cli#path).
+if set -q REX_BIN_DIR; and test -d "$REX_BIN_DIR"
+    fish_add_path -g --path --move --prepend $REX_BIN_DIR
+end
+
 # Interactive-only. Key bindings do nothing in a script, and (tty) evaluates to
 # the literal string "not a tty" when stdin isn't a terminal -- which would hand
 # gpg a bogus TTY path.
@@ -153,6 +160,39 @@ end
 
 if test -f $__fish_config_dir/config.local.fish
     source $__fish_config_dir/config.local.fish
+end
+
+# Rex program activity. Commands that run 10 s or longer leave a done/error
+# record on the pane (see functions/rex_status.fish): the tab shows a badge,
+# the session picker flags it, and Rex can play a sound, so a build or test run
+# in a tab you are not looking at announces itself. While a command runs the
+# pane reports "working" and Rex shows a spinner on unfocused tabs; fish's own
+# OSC 133 prompt marks clear that at the next prompt. Interactive programs are
+# skipped, since quitting an editor is not a finished job. Extend the list in
+# config.local.fish:  set -ga rex_status_ignore lazygit
+if status is-interactive; and set -q REX_BLOCK
+    set -g rex_status_min_ms 10000
+    set -q rex_status_ignore
+    or set -g rex_status_ignore nvim vim vi less more man ssh mosh tmux claude \
+        codex fish zsh bash sh python python3 ipython node htop btop top fzf git
+
+    function __rex_status_preexec --on-event fish_preexec
+        set -l cmd (string trim -- $argv[1])
+        contains -- (string split ' ' -- $cmd)[1] $rex_status_ignore; and return
+        rex_status working $cmd
+    end
+    function __rex_status_postexec --on-event fish_postexec
+        set -l last_status $status
+        test $CMD_DURATION -ge $rex_status_min_ms; or return
+        set -l cmd (string trim -- $argv[1])
+        contains -- (string split ' ' -- $cmd)[1] $rex_status_ignore; and return
+        set -l secs (math -s0 "$CMD_DURATION / 1000")
+        if test $last_status -eq 0
+            rex_status done "$cmd · {$secs}s"
+        else
+            rex_status error "$cmd · exit $last_status after {$secs}s"
+        end
+    end
 end
 
 # Auto-attach to tmux. Last, so config.local.fish can set NO_AUTO_TMUX first.

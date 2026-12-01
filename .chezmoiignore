@@ -31,3 +31,10 @@
 .claude/statsig
 .claude/todos
 .claude/.last-cleanup
+
+# Rex's CLI lives inside the server bundle; ~/.local/bin/rex links to it so
+# ssh:// clients (iPhone, other Macs) and non-Rex shells find `rex`. Skipped
+# where the Rex app is not installed.
+{{- if not (stat (joinPath .chezmoi.homeDir "Library/Application Support/com.superlogical.rex")) }}
+.local/bin/rex
+{{- end }}

@@ -1,0 +1,10 @@
+# Synced by chezmoi. zsh stays the macOS login shell, so a fresh machine needs
+# no chsh; interactive use hands off to fish. ZSH_EXECUTION_STRING is set for
+# `zsh -c CMD`, which Rex ("run in a new pane") and other tools use to start a
+# program through the login shell: those keep zsh and skip the handoff, so the
+# program runs at once instead of after you quit an unexpected fish.
+if [[ -o interactive && -z "$ZSH_EXECUTION_STRING" ]]; then
+    for fish in /opt/homebrew/bin/fish /usr/local/bin/fish; do
+        [[ -x "$fish" ]] && exec "$fish" -l
+    done
+fi

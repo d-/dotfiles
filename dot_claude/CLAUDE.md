@@ -6,12 +6,19 @@
   `/etc/paths.d/homebrew` *after* `/usr/bin`, so anything not sourcing
   `brew shellenv` gets system binaries. Ruby in particular: use
   `/opt/homebrew/bin/ruby` (3.3), never `/usr/bin/ruby` (2.6).
-- **Python** is conda env `py11` from `~/miniconda3`, activated by
+- **Python** is conda env `py15` from `~/miniconda3`, activated by
   `config.fish`. Conda's env deliberately precedes Homebrew on `PATH`.
   Create envs with `-c conda-forge --override-channels` — the Anaconda default
   channels require accepting a ToS with commercial-use conditions.
-- **tmux** config is `~/.config/tmux/tmux.conf`. Plugins are managed by tpm in
-  `~/.config/tmux/plugins/`.
+- **Terminal is Rex** (sessions, tabs, panes; also from the iPhone). Its config
+  is `~/.config/rex/init.lua`, reloaded with `rex config reload`; machine-local
+  hosts go in the unmanaged `~/.config/rex/local.lua`. Inside a Rex pane
+  `REX_BLOCK` is set and fish skips its tmux auto-attach. Drive Rex with the
+  `rex` CLI (`rex split`, `rex run`, `rex capture`), not tmux commands.
+- **tmux** is only for remote machines and for ssh sessions *into* this one.
+  Config `~/.config/tmux/tmux.conf`, plugins via tpm in `~/.config/tmux/plugins/`.
+- **zsh is still the login shell** and `.zshrc` execs fish for interactive use;
+  `zsh -c CMD` keeps zsh. Changing the login shell needs `chsh`, so it stays.
 
 # Dotfiles
 

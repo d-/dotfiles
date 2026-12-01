@@ -1,0 +1,5 @@
+# Synced by chezmoi. Homebrew first, for the moments zsh runs anything itself
+# (see .zshrc). fish does the same in config.fish.
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [[ -x "$brew" ]] && eval "$("$brew" shellenv)" && break
+done

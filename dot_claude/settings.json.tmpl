@@ -1,7 +1,12 @@
-{{/* Synced by chezmoi. The iTerm2 hooks point at a symlink into
-     /Applications/iTerm.app; on a machine without iTerm2 that path is dead and a
-     failing hook would fire on every single tool call, so they are omitted.
-     Key order mirrors what Claude Code writes, so `chezmoi status` stays clean. */ -}}
+{{/* Synced by chezmoi. Key order mirrors what Claude Code writes, so
+     `chezmoi status` stays clean.
+     - The Rex SessionStart hook is what `rex skill setup` installs: it tells
+       Claude Code which Rex pane it runs in and lets Rex resume the session
+       after a server restart. Kept byte-identical so `rex skill status`
+       reports it as current. Harmless without Rex (rex missing -> true).
+     - The iTerm2 hooks point at a symlink into /Applications/iTerm.app; on a
+       machine without iTerm2 that path is dead and a failing hook would fire
+       on every tool call, so they are omitted there. */ -}}
 {
   "permissions": {
     "allow": [
@@ -29,6 +34,22 @@
       "Bash(tmux list-keys *)",
       "Bash(tmux show-options *)",
       "Bash(tmux -V)",
+      "Bash(rex ls)",
+      "Bash(rex ls *)",
+      "Bash(rex whoami *)",
+      "Bash(rex capture *)",
+      "Bash(rex keymap *)",
+      "Bash(rex actions *)",
+      "Bash(rex config check *)",
+      "Bash(rex skill status *)",
+      "Bash(rex server status *)",
+      "Bash(rex hosts list *)",
+      "Bash(rex client ls *)",
+      "Bash(rex session ls *)",
+      "Bash(rex window ls *)",
+      "Bash(rex block ls *)",
+      "Bash(rex api describe *)",
+      "Bash(rex api list *)",
       "Bash(ls *)",
       "Bash(cat *)",
       "Bash(head *)",
@@ -53,8 +74,9 @@
       "Read"
     ]
   },
-{{- if stat "/Applications/iTerm.app" }}
+  "model": "claude-fable-5-1[1m]",
   "hooks": {
+{{- if stat "/Applications/iTerm.app" }}
     "Notification": [
       {
         "hooks": [
@@ -105,16 +127,6 @@
         ]
       }
     ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -x \"$HOME/.config/iterm2/cc-status\" ] && exec \"$HOME/.config/iterm2/cc-status\"; exit 0"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
@@ -154,14 +166,34 @@
           }
         ]
       }
+    ],
+{{- end }}
+    "SessionStart": [
+{{- if stat "/Applications/iTerm.app" }}
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -x \"$HOME/.config/iterm2/cc-status\" ] && exec \"$HOME/.config/iterm2/cc-status\"; exit 0"
+          }
+        ]
+      },
+{{- end }}
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
-{{- end }}
   "statusLine": {
     "type": "command",
-    "command": "/Users/dwood/.claude/statusline.sh"
+    "command": "{{ .chezmoi.homeDir }}/.claude/statusline.sh"
   },
   "tui": "fullscreen",
-  "theme": "dark",
-  "model": "claude-fable-5-1[1m]"
+  "theme": "dark"
 }

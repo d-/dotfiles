@@ -51,11 +51,23 @@ map({ 'n', 'i' }, '<F5>', function()
   vim.cmd('wincmd p')
 end, { desc = 'Run current file' })
 
--- Windows
-map('n', '<C-h>', '<C-w>h', { desc = 'Window left' })
-map('n', '<C-j>', '<C-w>j', { desc = 'Window down' })
-map('n', '<C-k>', '<C-w>k', { desc = 'Window up' })
-map('n', '<C-l>', '<C-w>l', { desc = 'Window right' })
+-- Windows. Inside Rex, a motion that hits the edge of nvim moves to the
+-- neighbouring Rex pane instead, via the `nav` action in ~/.config/rex/init.lua
+-- (force=true skips its "nvim keeps the key" check). This is what
+-- vim-tmux-navigator did under tmux.
+local function win_move(dir, rex_dir)
+  return function()
+    local before = vim.api.nvim_get_current_win()
+    vim.cmd('wincmd ' .. dir)
+    if vim.env.REX_BLOCK and vim.api.nvim_get_current_win() == before then
+      vim.fn.jobstart({ 'rex', 'do', 'nav', 'direction=' .. rex_dir, 'force=true' }, { detach = true })
+    end
+  end
+end
+map('n', '<C-h>', win_move('h', 'left'), { desc = 'Window left' })
+map('n', '<C-j>', win_move('j', 'down'), { desc = 'Window down' })
+map('n', '<C-k>', win_move('k', 'up'), { desc = 'Window up' })
+map('n', '<C-l>', win_move('l', 'right'), { desc = 'Window right' })
 
 -- Keep the visual selection when indenting.
 map('v', '<', '<gv')
